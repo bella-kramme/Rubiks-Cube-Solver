@@ -1,11 +1,16 @@
 # CSC 450 Capstone Project - Solving a Rubik's Cube With Two Hiwonder JetArms
 
+** Edits begin here **
+
 ### IMPORTANT NOTE:
 #### This repo is copied over from another private for-school repo in which the original work was done. If that repo ever becomes public, I will paste the link here. I worked on this project with two other classmates from August-December of 2025.
 
-This project is currently being used for university research. If that research ever becomes public, I will link it here.
+This project is currently being used as a basis for research at Missouri State University. If that research ever becomes public, I will link it here.
 
-### Solving video: 
+### Full-length solving video: https://youtu.be/e04R63EDk0U
+In this video, we randomly scrambled a Rubik's cube and placed it in starting position before launching the solver algorithm. While the arms worked in parallel to rotate the cube, the primary arm took images of each cube face and fed them into a solver algorithm which returned a sequence of moves. Then, the arms performed that sequence of moves and ended on a solved cube.
+
+** Edits end here **
 
 ### Overview
 In this project, we instructed two Hiwonder JetArms to solve a Rubik's Cube together.
