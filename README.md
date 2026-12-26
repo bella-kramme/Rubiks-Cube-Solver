@@ -1,5 +1,12 @@
 # CSC 450 Capstone Project - Solving a Rubik's Cube With Two Hiwonder JetArms
 
+### IMPORTANT NOTE:
+#### This repo is copied over from another private for-school repo in which the original work was done. If that repo ever becomes public, I will paste the link here. I worked on this project with two other classmates from August-December of 2025.
+
+This project is currently being used for university research. If that research ever becomes public, I will link it here.
+
+### Solving video: 
+
 ### Overview
 In this project, we instructed two Hiwonder JetArms to solve a Rubik's Cube together.
 The two arms run on ROS2, and all programs in this repository are written using a combination of ROS2 and python and its extended libraries. Some example programs shipped with the arms themselves can be found on the arms' repositories under home/ubuntu/ros2_ws. The programs created for this project can be found under home/ubuntu/ProjectCode on both arms.
