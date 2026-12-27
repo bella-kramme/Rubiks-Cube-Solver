@@ -8,6 +8,8 @@
 This project is currently being used as a basis for research at Missouri State University. If that research ever becomes public, I will link it here.
 
 ### Full-length solving video: https://youtu.be/e04R63EDk0U
+[![Solver Video](https://img.youtube.com/vi/e04R63EDk0U/0.jpg)](https://www.youtube.com/watch?v=e04R63EDk0U)
+
 In this video, we randomly scrambled a Rubik's cube and placed it in starting position before launching the solver algorithm. While the arms worked in parallel to rotate the cube, the primary arm took images of each cube face and fed them into a solver algorithm which returned a sequence of moves. Then, the arms performed that sequence of moves and ended on a solved cube.
 
 ** Edits end here **
