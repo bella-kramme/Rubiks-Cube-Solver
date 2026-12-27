@@ -89,4 +89,4 @@ The servos move the arm at different joints. The range of movement is 1-1000 for
 - This project uses the Kociemba python library to solve the cube. You may place the cube in any orientation and the solver algorithm will still work the same.
 - Orientations and mappings: U:White, R:Red, F:Green D:Yellow, L:Orange, B:Blue
 - Kociemba solved order: `UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB`
-<img src="kociemba_states_layout.jpeg" alt="Kociemba States Layout" width="500">
+<img src="images/kociemba_states_layout.jpeg" alt="Kociemba States Layout" width="500">
