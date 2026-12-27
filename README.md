@@ -23,7 +23,6 @@ Setup: In order to use the project, both arms must be plugged into a power sourc
 - Kociemba documentation: https://pypi.org/project/kociemba/
 
 ### Servo IDs guide: 
-<img width="184" height="139" alt="Image" src="https://github.com/user-attachments/assets/62a081f2-5c26-4724-896f-6fea5750e076" />
 <img src="images/servos_picture.png" alt="Servo IDs" width="500">
 The servos move the arm at different joints. The range of movement is 1-1000 for each servo.
 
@@ -90,3 +89,4 @@ The servos move the arm at different joints. The range of movement is 1-1000 for
 - This project uses the Kociemba python library to solve the cube. You may place the cube in any orientation and the solver algorithm will still work the same.
 - Orientations and mappings: U:White, R:Red, F:Green D:Yellow, L:Orange, B:Blue
 - Kociemba solved order: `UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB`
+<img src="kociemba_states_layout.jpeg" alt="Kociemba States Layout" width="500">
