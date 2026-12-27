@@ -1,0 +1,31 @@
+{
+  "model_type": "LogisticRegression",
+  "feature_description": [
+    "mean_red",
+    "mean_green",
+    "mean_blue",
+    "std_red",
+    "std_green",
+    "std_blue",
+    "min_red",
+    "min_green",
+    "min_blue",
+    "max_red",
+    "max_green",
+    "max_blue",
+    "median_red",
+    "median_green",
+    "median_blue"
+  ],
+  "classes": [
+    "blue",
+    "green",
+    "orange",
+    "red",
+    "white",
+    "yellow"
+  ],
+  "dataset_root": "/Users/rorywelch/Downloads/rgb_out/RGB_OUT_crops",
+  "n_samples": 4450,
+  "test_size": 0.2
+}

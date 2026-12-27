@@ -1,0 +1,126 @@
+## this opens camera with gridlines and analyzes in file. can be used as reference for the gridlines, etc
+
+#!/usr/bin/env python3
+# encoding: utf-8
+# JetArm Camera with Rubik's Cube Detection
+import cv2
+import rclpy
+import queue
+import threading
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+import numpy as np
+import signal
+
+# --- HSV color ranges for Rubik’s cube colors ---
+COLOR_RANGES = {
+    "red":    [(0, 100, 100), (10, 255, 255)],
+    "orange": [(10, 100, 100), (25, 255, 255)],
+    "yellow": [(25, 100, 100), (35, 255, 255)],
+    "green":  [(35, 100, 100), (85, 255, 255)],
+    "blue":   [(85, 100, 100), (130, 255, 255)],
+    "white":  [(0, 0, 200), (180, 30, 255)]
+}
+
+def detect_cube_colors(frame):
+    h, w, _ = frame.shape
+    face_size = min(h, w) // 2
+    x0, y0 = (w - face_size) // 2, (h - face_size) // 2
+    roi = frame[y0:y0+face_size, x0:x0+face_size]
+
+    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+
+    grid = []
+    step = face_size // 3
+    for row in range(3):
+        row_colors = []
+        for col in range(3):
+            cell = hsv[row*step:(row+1)*step, col*step:(col+1)*step]
+            avg = np.mean(cell.reshape(-1, 3), axis=0)
+
+            # Match to defined ranges
+            detected = "unknown"
+            for name, (low, high) in COLOR_RANGES.items():
+                low_np, high_np = np.array(low), np.array(high)
+                if cv2.inRange(np.uint8([[avg]]), low_np, high_np)[0][0] == 255:
+                    detected = name
+                    break
+            row_colors.append(detected)
+
+            # Draw grid and labels
+            cv2.rectangle(
+                roi,
+                (col*step, row*step),
+                ((col+1)*step, (row+1)*step),
+                (255, 255, 255),
+                2
+            )
+            cv2.putText(
+                roi,
+                detected,
+                (col*step+5, row*step+25),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.5,
+                (255, 255, 255),
+                1
+            )
+        grid.append(row_colors)
+
+    return grid, roi
+
+
+class Camera(Node):
+    def __init__(self, name):
+        rclpy.init()
+        super().__init__(name)
+        self.running = True
+        self.image_queue = queue.Queue(maxsize=2)
+        self.bridge = CvBridge()
+
+        # Handle Ctrl+C
+        signal.signal(signal.SIGINT, self.shutdown)
+
+        # Subscribe to camera topic
+        self.image_sub = self.create_subscription(
+            Image,
+            '/depth_cam/rgb/image_raw',
+            self.image_callback,
+            1
+        )
+        threading.Thread(target=self.image_processing, daemon=True).start()
+
+    def image_processing(self):
+        while self.running:
+            frame = self.image_queue.get()
+            if self.running and frame is not None:
+                grid, annotated = detect_cube_colors(frame)
+                print("Detected face:", grid)   # <-- 2D array of colors
+                cv2.imshow('Rubik Cube Detection', annotated)
+                cv2.waitKey(1)
+
+    def shutdown(self, signum, frame):
+        self.get_logger().info("Shutting down...")
+        self.running = False
+        rclpy.shutdown()
+
+    def image_callback(self, ros_image):
+        try:
+            frame = self.bridge.imgmsg_to_cv2(ros_image, "bgr8")
+            if self.image_queue.full():
+                self.image_queue.get()
+            self.image_queue.put(frame)
+        except Exception as e:
+            self.get_logger().error(f"Error converting image: {e}")
+
+
+def main():
+    camera_node = Camera('cube_detector')
+    rclpy.spin(camera_node)
+    camera_node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+

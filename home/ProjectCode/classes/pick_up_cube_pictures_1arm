@@ -1,0 +1,193 @@
+
+"""
+Previously named pickUpCubeStarter3. Moved several Classes and features to their own files.
+Initializes rclpy and a Mover node from mover_node, then runs pickup_cube to start the cube pickup sequence.
+The sequence takes images and picks up/rotates the cube in order to take images of each side. Each image is
+taken using the function spin_camera by creating a new ColorSaver node from camera_node.
+"""
+
+import os, time, threading, signal, cv2, pathlib
+import numpy as np
+import rclpy
+from rclpy.node import Node
+from attributes import *
+from mover_node import *
+from camera_node import *
+
+
+# Global flags
+running = True
+
+    
+# Handles Ctrl+C input to stop program
+def signal_handler(sig, frame):
+    global running
+    print("\nGracefully shutting down...")
+    running = False
+
+signal.signal(signal.SIGINT, signal_handler)
+    
+    
+# Handles sending servo movements for flipping cube
+def flip(node: Mover):
+    node.get_logger().info("Lowering arm")
+    node.send_positions(1.0, POSES["arm_down"])
+   
+    node.send_positions(1.0, [(2,400),(3,125),(4,230)])
+   
+    node.get_logger().info("Closing gripper")
+    node.send_positions(0.6, POSES["gripper_loose"])
+    
+    node.get_logger().info("Lifting cube")
+    node.send_positions(1.0, POSES["lift_cube"])
+  
+    node.get_logger().info("Lowering arm")
+    node.send_positions(1.0, POSES["arm_down"])
+    
+    node.send_positions(1.0,[(4,185)])
+    
+    
+# Creates camera node & destroys it to take picture & save to directory indicated in camera_node.py when called
+def spin_camera(duration_s: float = 2.0):
+    node = ColorSaver()
+    t0 = time.time()
+    try:
+        while rclpy.ok() and (time.time() - t0 < duration_s):
+            rclpy.spin_once(node, timeout_sec=0.1)
+            if node.saved > 0:
+                node.get_logger().info(f"Captured {node.saved} frame(s).")
+                break
+        else:
+            node.get_logger().warn("No image received before timeout.")
+    finally:
+        node.destroy_node()
+        print("Destroyed camera node.")
+
+
+# Executes cube pickup sequence
+def pickup_cube(node: Mover):
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+    node.send_positions(0.6, POSES["gripper_straight"])
+    
+    node.get_logger().info("Moving arm down to search")
+    node.send_positions(1.0, POSES["arm_img"])
+    
+    
+    # Capture 1- Top
+    spin_camera()
+
+    flip(node)
+        
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+    
+    node.get_logger().info("Moving arm down to search")
+    node.send_positions(2.0, POSES["arm_img"])
+    
+    
+    # capture 2 - Front
+    spin_camera()
+
+    flip(node)    
+    
+    node.send_positions(1.0,[(4,185)])
+    
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+    
+    node.get_logger().info("Moving arm down to search")
+    node.send_positions(2.0, POSES["arm_img"])
+    
+    # capture 3 - Down
+    spin_camera()
+    
+    flip(node)
+        
+   
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+    
+    node.get_logger().info("Moving arm down to search")
+    node.send_positions(2.0, POSES["arm_img"])
+    
+
+    # capture 4 - Back
+    spin_camera()
+    
+    node.get_logger().info("Moving arm down")
+    node.send_positions(2.0, POSES["arm_down"])
+    
+    node.get_logger().info("Rotate")
+    node.send_positions(2.0, POSES["twist_right"])
+    
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+    
+    node.get_logger().info("Moving arm down to search")
+    node.send_positions(2.0, POSES["arm_img"])
+    
+    node.send_positions(2.0, POSES["gripper_straight"])
+    
+    flip(node)
+        
+    node.send_positions(1.0,[(2,405),(3,180)])
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+    
+    node.get_logger().info("Moving arm down to search")
+    node.send_positions(2.0, POSES["arm_img"])
+    
+    
+    # capture 5 - Right
+    spin_camera()
+
+    flip(node)
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+    node.get_logger().info("Moving arm up")
+    node.send_positions(2.0, POSES["arm_img"])
+    
+    flip(node)
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+    
+    node.get_logger().info("Moving arm down to search")
+    node.send_positions(2.0, POSES["arm_img"])
+    
+    
+    # capture 6- Left
+    spin_camera()
+    
+    node.get_logger().info("Opening gripper")
+    node.send_positions(0.6, POSES["gripper_open"])
+
+    node.get_logger().info("Lifting arm")
+    node.send_positions(1.0, POSES["arm_up"])
+
+    node.get_logger().info("Set down sequence complete!")
+
+
+def main():
+    os.environ.setdefault("ROS_DOMAIN_ID", ROS_DOMAIN)
+    rclpy.init()
+    mover_node = Mover()
+
+    if not mover_node.wait_for_subscriber(ENABLE, 5.0):
+        mover_node.get_logger().warn(f"No subscriber on {ENABLE}")
+    if not mover_node.wait_for_subscriber(SET_POS, 5.0):
+        mover_node.get_logger().warn(f"No subscriber on {SET_POS}")
+
+    mover_node.enable_reception(repeats=8)
+
+    try:
+        pickup_cube(mover_node)
+    finally:
+        global running
+        running = False
+        mover_node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == "__main__":
+    main()
