@@ -24,7 +24,7 @@ Setup: In order to use the project, both arms must be plugged into a power sourc
 
 ### Servo IDs guide: 
 <img width="184" height="139" alt="Image" src="https://github.com/user-attachments/assets/62a081f2-5c26-4724-896f-6fea5750e076" />
-![Servo IDs](./images/servos_picture.jpg)
+![Servo IDs](./images/servos_picture.png)
 The servos move the arm at different joints. The range of movement is 1-1000 for each servo.
 
 ### Important ROS2 topics:
